@@ -1,0 +1,42 @@
+# Production profile — all sensitive values MUST come from env vars / secrets manager.
+# Do NOT commit real values here.
+spring:
+  r2dbc:
+    url: r2dbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    pool:
+      max-size: 50
+
+  flyway:
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}
+    user: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  logging:
+    structured:
+      format:
+        console: ecs    # ECS JSON → ship to Elasticsearch / OpenSearch
+
+logging:
+  level:
+    root: WARN
+    com.example.boilerplate: INFO
+
+management:
+  endpoint:
+    health:
+      show-details: never
+  tracing:
+    sampling:
+      probability: 0.1   # 10% in prod; adjust per traffic volume
+  endpoints:
+    web:
+      exposure:
+        # Do NOT expose prometheus publicly without an auth layer in front
+        include: health, info, prometheus
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-ms: ${JWT_EXPIRATION_MS:3600000}

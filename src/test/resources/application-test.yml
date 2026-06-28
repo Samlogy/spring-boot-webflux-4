@@ -1,0 +1,29 @@
+spring:
+  r2dbc:
+    url: r2dbc:postgresql://${TC_HOST:localhost}:${TC_PORT_5432:5432}/boilerplate_test
+    username: test
+    password: test
+
+  flyway:
+    url: jdbc:postgresql://${TC_HOST:localhost}:${TC_PORT_5432:5432}/boilerplate_test
+    user: test
+    password: test
+
+  logging:
+    structured:
+      format:
+        console: none
+
+logging:
+  level:
+    com.example.boilerplate: DEBUG
+
+management:
+  tracing:
+    sampling:
+      probability: 0.0
+
+app:
+  jwt:
+    secret: test-secret-key-do-not-use-in-production-must-be-512-bits-base64-padded
+    expiration-ms: 3600000

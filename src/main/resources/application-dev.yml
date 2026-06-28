@@ -1,0 +1,32 @@
+# Development profile — unsafe defaults intentional, never used in prod
+spring:
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/boilerplate_dev
+    username: postgres
+    password: postgres
+
+  flyway:
+    url: jdbc:postgresql://localhost:5432/boilerplate_dev
+    user: postgres
+    password: postgres
+
+  logging:
+    structured:
+      format:
+        console: none    # plain text in dev for readability
+
+logging:
+  level:
+    com.example.boilerplate: DEBUG
+    org.springframework.r2dbc: DEBUG
+    io.r2dbc.postgresql.QUERY: DEBUG
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+
+app:
+  jwt:
+    secret: dev-secret-key-do-not-use-in-production-must-be-512-bits-base64pad
+    expiration-ms: 86400000   # 24h for convenience in dev
