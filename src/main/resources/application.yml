@@ -1,0 +1,84 @@
+spring:
+  application:
+    name: webflux-boilerplate
+
+  # ── R2DBC (reactive runtime datasource) ──────────────────────────────────
+  r2dbc:
+    url: r2dbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:boilerplate}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    pool:
+      initial-size: 5
+      max-size: 20
+      max-idle-time: 30m
+      validation-query: SELECT 1
+
+  # ── Flyway (JDBC side-channel; DataSourceAutoConfiguration is excluded) ──
+  flyway:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:boilerplate}
+    user: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    locations: classpath:db/migration
+    enabled: true
+
+  # ── WebFlux ───────────────────────────────────────────────────────────────
+  webflux:
+    problemdetails:
+      enabled: true   # RFC 9457 ProblemDetail auto-serialisation
+
+  # ── Structured logging (ECS format, no extra dependency) ─────────────────
+  logging:
+    structured:
+      format:
+        console: ecs
+
+# ── Actuator ────────────────────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus, metrics, circuitbreakers
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true     # /actuator/health/liveness & /readiness for k8s
+    prometheus:
+      enabled: true
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  tracing:
+    sampling:
+      probability: 1.0    # sample everything; lower in prod if volume is high
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+# ── Graceful shutdown (in-flight requests drain before JVM exit) ─────────────
+server:
+  shutdown: graceful
+  port: 8080
+
+spring.lifecycle.timeout-per-shutdown-phase: 30s
+
+# ── Application-specific properties ─────────────────────────────────────────
+app:
+  jwt:
+    # Generate with: openssl rand -base64 64
+    # In production, inject via VAULT / AWS Secrets Manager / env var.
+    secret: ${JWT_SECRET:CHANGE_ME_IN_PROD_use_at_least_512_bits_base64_encoded_secret_key_here_pad}
+    expiration-ms: ${JWT_EXPIRATION_MS:3600000}   # 1 hour default
+
+  webclient:
+    base-url: ${DOWNSTREAM_BASE_URL:http://localhost:9090}
+
+# ── SpringDoc OpenAPI ────────────────────────────────────────────────────────
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+  show-actuator: false
